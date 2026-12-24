@@ -1,0 +1,482 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{plain}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+
+\title{Graphs with all degrees odd and exactly three hamiltonian cycles}
+\author{Bal\'azs Pej\'o\\[2pt] {\small CrySyS Lab, Budapest University of Technology and Economics, Budapest, Hungary}\\ {\small\texttt{pejo@crysys.hu}}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Goedgebeur, Jooken, Lo, Seamone and Zamfirescu asked whether, for $k>1$, the minimum number $h(3,2k+1)$ of hamiltonian cycles in a hamiltonian graph whose vertices have degree $3$ or $2k+1$, both occurring, is $3$ or $4$. This question remains open. We exclude the value $3$ on an infinite class. If a graph $G$ has only odd degrees and exactly three hamiltonian cycles, then the union $C$ of these cycles is a spanning cubic graph. We prove that $G=C$ if $C$ is obtained from copies of $K_4$ and of the generalized Petersen graphs $GP(6m+3,2)$ by merging along $3$-edge-cuts; if only $K_4$ is used, the proof needs no computer. For general $C$ we show: if $G\ne C$, then $C$ has vertices $y,x,x'$ such that $C$ has no hamiltonian path from $y$ to $x$ or to $x'$, and $C-y$ has none from $x$ to $x'$. If no cubic graph with exactly three hamiltonian cycles has such a triple, then $h(3,2k+1)=4$ for all $k>1$. We also describe how missing hamiltonian paths behave under $3$-edge-cuts. Finally, we show that no cubic graph of girth $4$ on $34$ vertices has exactly three hamiltonian cycles; this uses a published enumeration up to $32$ vertices.
+\end{abstract}
+
+\noindent\textbf{Keywords:} hamiltonian cycle, cubic graph, hamilton-connected graph, generalized Petersen graph, parity, edge cut.
+
+\noindent\textbf{MSC 2020:} 05C45 (primary); 05C38, 05C40 (secondary).
+
+\section{Introduction}\label{sec:intro}
+
+All graphs are finite and simple unless we say otherwise. A \emph{hamiltonian cycle} of a graph is a cycle through all its vertices, and a \emph{hamiltonian path} is a path through all its vertices. We write $h(G)$ for the number of hamiltonian cycles of $G$. A graph is \emph{cubic} if all its vertices have degree $3$.
+
+By a classical theorem of Smith, every edge of a cubic graph lies on an even number of hamiltonian cycles. So a cubic graph with one hamiltonian cycle has at least three. Thomason \cite{Tho78} extended this to all graphs with only odd degrees (see \cite[Theorem~0]{CE99}). Goedgebeur, Jooken, Lo, Seamone and Zamfirescu \cite{GJLSZ24} study the minimum number $h(3,\ell)$ of hamiltonian cycles in a hamiltonian graph in which every vertex has degree $3$ or $\ell$ and both degrees occur. They show that $h(3,2k)=1$ and that $3\le h(3,2k+1)\le4$, and they ask whether $h(3,2k+1)$ is $3$ or $4$ for $k>1$. This question stays open here.
+
+\medskip
+A \emph{3H graph} is a cubic graph with exactly three hamiltonian cycles. An \emph{odd 3H graph} is a graph with all degrees odd and exactly three hamiltonian cycles; its \emph{hc-union} is the graph formed by the edges of the three cycles. The hc-union of an odd 3H graph $G$ is a spanning subgraph of $G$ and a 3H graph (Proposition~\ref{prop:union}; for the degrees $3$ and $2k+1$ this is in \cite{GJLSZ24}). So the question is whether an odd 3H graph can have an edge outside its hc-union. Such an edge $yx$ must join a \emph{bad pair} of the hc-union $C$: two distinct vertices with no hamiltonian path of $C$ between them. A graph without bad pairs is called \emph{hamilton-connected}.
+
+Two operations build larger 3H graphs from smaller ones. \emph{Replacing a vertex by a triangle} means that the three edges at the vertex are attached to the three vertices of a new triangle, one to each (Figure~\ref{fig:defs}). A \emph{Klee-graph} is $K_4$ or a graph obtained from $K_4$ by repeating this operation (see \cite[Definition~2.1]{KMZ25} for the name). More generally, a \emph{merger} of two cubic graphs $K$ and $K'$ is obtained by deleting a vertex $z$ of $K$ and a vertex $z'$ of $K'$ and joining the three neighbours of $z$ to the three neighbours of $z'$ by three independent edges. Merging with $K_4$ is the same as replacing a vertex by a triangle. A merger of two 3H graphs is a 3H graph; this goes back to Chia and Yu \cite{CY95}, see \cite[Section~3.2]{GMZ20}. For $n\ge5$, the generalized Petersen graph $GP(n,2)$ has the vertices $u_i,v_i$ and the edges $u_iu_{i+1}$, $u_iv_i$, $v_iv_{i+2}$, with indices modulo $n$. By a theorem of Schwenk \cite{Sch89}, quoted in \cite{GMZ20}, it is a 3H graph if and only if $n\equiv3\pmod6$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.9,v/.style={circle,fill,inner sep=1.3pt},every node/.style={font=\small}]
+\begin{scope}
+\node[v,label=right:$t$] (t) at (0,0) {};
+\foreach \a/\n in {90/p,210/q,330/r}{\draw (t)--(\a:1.1);\node at (\a:1.35){$\n$};}
+\draw[->] (1.45,0.2)--(2.15,0.2);
+\begin{scope}[shift={(3.7,0)}]
+\foreach \a/\n/\m in {90/p/a,210/q/b,330/r/c}{\node[v] (\m) at (\a:0.5){};\draw (\m)--(\a:1.1);\node at (\a:1.35){$\n$};}
+\draw (a)--(b)--(c)--(a);
+\end{scope}
+\end{scope}
+\begin{scope}[shift={(6.3,0)}]
+\node[v,label=above:$y$] (y) at (0,0) {};\node[v] (s1) at (0.55,0) {};\node[v] (s2) at (1.1,0) {};
+\node[v,label=above left:$x$] (x) at (1.65,0) {};
+\draw (y)--(s1)--(s2)--node[below]{$e$}(x);
+\draw (2.35,0) circle (0.7);
+\foreach \a in {0,60,120,240,300}{\node[v] at ([shift={(2.35,0)}]\a:0.7){};}
+\end{scope}
+\begin{scope}[shift={(10.6,0)}]
+\node[v,label=left:$u$] (u) at (0,0) {};\node[v,label=right:$x$] (w) at (2.4,0) {};
+\node[v] (m1) at (0.8,0) {};\node[v] (m2) at (1.6,0) {};\draw (u)--(m1)--(m2)--(w);
+\node[v] (o1) at (0.6,0.7) {};\node[v] (o2) at (1.8,0.7) {};\draw (u)--(o1)--(o2)--(w);
+\node[v] (b1) at (1.2,-0.7) {};\draw (u)--(b1)--(w);
+\end{scope}
+\end{tikzpicture}
+\caption{Replacing a vertex by a triangle; a lollipop with end $y$ and branch vertex $x$ that arrives at $x$ by the edge $e$; a theta with branch vertices $u$ and $x$.}\label{fig:defs}
+\end{figure}
+
+\begin{mainthm}\label{thm:A}
+Let $G$ be an odd 3H graph and $C$ its hc-union.
+
+\textup{(a)} If $h(C-y)=1$ for every vertex $y$ of $C$, then $G=C$, so $G$ is cubic. This applies to every Klee-graph $C$.
+
+\textup{(b)} If $C$ is obtained from copies of $K_4$ and of graphs $GP(6m+3,2)$, $m\ge1$, by merging, in any number and in any way, then $C$ is hamilton-connected and $G=C$.
+
+So for no $k\ge2$ does a graph with degrees $3$ and $2k+1$, both occurring, and exactly three hamiltonian cycles have such an hc-union.
+\end{mainthm}
+
+\begin{mainthm}\label{thm:B}
+Let $G$ be an odd 3H graph that is not cubic, and let $C$ be its hc-union. Then $C$ has three vertices $y,x,x'$ such that $\{y,x\}$ and $\{y,x'\}$ are bad pairs of $C$ and $C-y$ has no hamiltonian path from $x$ to $x'$. Moreover, $x$ and $x'$ are not adjacent in $C$, and both have distance at least $3$ from $y$ in $C$.
+
+Consequently, if no 3H graph has three such vertices, then $h(3,2k+1)=4$ for every $k\ge2$.
+\end{mainthm}
+
+To describe how bad pairs behave under merging we need a parity condition. For a vertex $y$ of a cubic graph $C$ let $S_y$ be the sum modulo $2$ of the edge sets of the hamiltonian cycles of $C-y$, that is, the set of edges that lie on an odd number of them. A vertex is \emph{on} $S_y$ if it is an end of an edge of $S_y$. A \emph{lollipop} with end $y$ and branch vertex $x$ consists of a path from $y$ to $x$ and a cycle through $x$ that have only $x$ in common (Figure~\ref{fig:defs}); it \emph{arrives} at $x$ by the last edge of the path, and it is \emph{spanning} if it contains all vertices. We call an ordered pair $(y,x)$ of distinct vertices a \emph{null pair} of $C$ if $x$ is not on $S_y$ and, for each edge $e$ at $x$, the number of spanning lollipops of $C$ with end $y$ and branch vertex $x$ that arrive at $x$ by $e$ is even.
+
+An edge cut with exactly three edges is \emph{non-trivial} if both sides have at least two vertices. A 3H graph with such a cut is a merger of two smaller 3H graphs (Lemma~\ref{lem:split}). We split these in the same way, in any order, until no graph has a non-trivial $3$-edge-cut. The graphs that are left are the \emph{pieces} of the 3H graph; every vertex of it lies in exactly one piece. The statements below hold for every choice of the splits.
+
+\begin{mainthm}\label{thm:C}
+\textup{(a)} Let $C$ be a 3H graph whose pieces have no null pair. Then $C$ has no null pair, and two vertices of $C$ form a bad pair of $C$ if and only if they lie in one piece and form a bad pair there.
+
+\textup{(b)} A smallest 3H graph that has a bad pair or a null pair has no non-trivial $3$-edge-cut. By the enumeration in \textup{\cite[Theorem~3.11]{GMZ20}} it has at least $34$ vertices.
+\end{mainthm}
+
+We know of no 3H graph with a bad pair or a null pair. The enumeration, by Goedgebeur, Meersman and Zamfirescu, says that the only triangle-free 3H graphs with at most $32$ vertices are $GP(9,2)$ and $GP(15,2)$. The same theorem says that 3H graphs of girth $4$ exist for every even order from $38$ on, and the authors leave open whether they exist with $34$ or $36$ vertices. A \emph{$2$-factor} is a spanning subgraph in which all degrees are $2$.
+
+\begin{mainthm}[given {\cite[Theorem~3.11]{GMZ20}}]\label{thm:D}
+No cubic graph of girth $4$ with $34$ vertices has exactly three hamiltonian cycles. One with $36$ vertices exists if and only if there is a 3H graph with $34$ vertices, without a non-trivial $3$-edge-cut, that has an edge $uw$ such that no $2$-factor consists of two cycles, one through $u$ and one through $w$.
+\end{mainthm}
+
+This settles order $34$; order $36$ stays open.
+
+\paragraph{Relation to earlier work.} The parity arguments go back to Thomason's exchange of edges in hamiltonian paths \cite{Tho78}; we use them in the form of Cameron and Edmonds \cite{CE99}. Goedgebeur et al.\ found by computation that in every 3H graph with at most $32$ vertices any two non-adjacent vertices are joined by a hamiltonian path, and concluded that every graph with degrees in $\{3,2k+1\}$, at most $32$ vertices and exactly three hamiltonian cycles is cubic \cite[Observation~7]{GJLSZ24}. Since every edge of a 3H graph lies on a hamiltonian cycle, their computation also gives the bound $34$ in Theorem~\ref{thm:C}(b) for bad pairs and, with Proposition~\ref{prop:union}, Corollary~\ref{cor:32} for arbitrary odd degrees. It does not treat null pairs. Theorem~\ref{thm:A} adds hc-unions of unbounded order.
+
+Hamilton-connected cubic graphs have been studied for their own sake. Barefoot \cite{Bar87} proved that all Halin graphs are hamilton-connected. Kao, Hsu and Hsu \cite{KHH06} proved that infinitely many cubic planar hamiltonian graphs have a hamiltonian path between any two vertices and remain hamiltonian after the deletion of any vertex and of any edge. We make no claim of novelty for the fact that Klee-graphs are hamilton-connected (Proposition~\ref{prop:klee}). That $GP(6m+3,2)$ is hamilton-connected is due to Alspach and Liu \cite{AL09}; Richter \cite{Ric13} determined all pairs of vertices of $GP(n,2)$ that are joined by a hamiltonian path. Close to Theorem~\ref{thm:C} are two results on mergers: Albert, Aldred, Holton and Sheehan \cite[Lemma~7]{AAHS01} show that the existence of three internally disjoint paths that cover all vertices, between any two vertices, is inherited, and Kao, Huang, Hsu and Hsu \cite[Theorem~5]{KHHH13} treat hamiltonian paths between two vertices on the same side of a $3$-edge-cut. For Theorem~\ref{thm:D} we classify the $4$-edge-cuts of 3H graphs (Proposition~\ref{prop:cut}). Goldwasser and Zhang \cite{GZ96} have a reduction along small edge cuts for cubic graphs with a unique $3$-edge-colouring; here we need only that there are three hamiltonian cycles. For planar 3H graphs a similar count across $4$-edge-cuts is in an unrefereed repository of proofs written by a language model \cite{GT26}. To our knowledge, the statements on odd 3H graphs in Theorem~\ref{thm:A} and Theorems~\ref{thm:B}, \ref{thm:C} and~\ref{thm:D} are new, except for the bound $34$ for bad pairs in Theorem~\ref{thm:C}(b).
+
+\paragraph{Idea of the proofs.} If the degrees of $G$ are odd, the hamiltonian cycles of $G-y$ determine the parity of the number of hamiltonian paths from $y$ to $x$ with a given last edge (Proposition~\ref{prop:parity}). If $C-y$ has exactly one hamiltonian cycle, this parity is odd for two edges at every $x\ne y$, so $y$ is in no bad pair. An induction shows that this is always so in Klee-graphs. It fails in $GP(9,2)$, and there the lollipops help: if $x$ is not on $S_y$, the three numbers of spanning lollipops have the same parity, and if they are odd, a lollipop on each side of a $3$-edge-cut can be combined to a hamiltonian path. That this condition passes to mergers follows from a parity statement on three spanning paths, a consequence of a theorem of Berman \cite{Ber86}. All our proofs are by hand except that of Proposition~\ref{prop:gp}, on $GP(6m+3,2)$; the cited \cite[Theorem~3.11]{GMZ20} is computational.
+
+\section{Parity and splitting}\label{sec:prelim}
+
+The first lemma is Theorem~$0'$ of Cameron and Edmonds \cite{CE99}; everything below rests on it. Parallel edges are allowed here, and paths are regarded as sets of edges.
+
+\begin{lemma}[\cite{CE99}]\label{lem:exchange}
+Let $H$ be a multigraph without loops, with at least two vertices, and let $r$ be a vertex of $H$. The number of hamiltonian paths of $H$ that start at $r$ and end at a vertex of even degree is even.
+\end{lemma}
+\begin{proof}
+Let $P$ be a hamiltonian path from $r$ to $t$ and let $f=ts$ be an edge that is not in $P$. Let $s^+$ be the vertex that follows $s$ on $P$, and let $g$ be the edge of $P$ from $s$ to $s^+$. Then $P+f-g$ is a hamiltonian path from $r$ to $s^+$, and the same move at its end $s^+$ with the edge $g$ gives back $P$. Join $P$ and $P+f-g$ by an edge. In the graph obtained in this way on the set of all hamiltonian paths from $r$, a path that ends at $t$ has degree $\deg_H(t)-1$. So the paths of odd degree are those that end at a vertex of even degree, and their number is even.
+\end{proof}
+
+\begin{proposition}\label{prop:union}
+In a graph with all degrees odd, every edge lies on an even number of hamiltonian cycles. The hc-union $C$ of an odd 3H graph $G$ is a spanning subgraph of $G$ and a 3H graph, and every edge of $G$ that is not in $C$ joins a bad pair of $C$.
+\end{proposition}
+\begin{proof}
+The first statement is Thomason's theorem \cite[Theorem~0]{CE99}; for an edge $sw$ of a graph $G$ with more than two vertices it is Lemma~\ref{lem:exchange} for $G-s$ with $r=w$.
+
+If $h(G)=3$, every edge lies on $0$ or $2$ of the three cycles. The three cycles use six edge ends at every vertex, hence three edges, each twice. So $C$ is spanning and cubic, and its hamiltonian cycles are those of $G$. If $yx$ is an edge of $G$ outside $C$ and $C$ had a hamiltonian path from $y$ to $x$, this path and $yx$ would form a fourth hamiltonian cycle of $G$.
+\end{proof}
+
+\begin{proposition}\label{prop:parity}
+Let $G$ be a graph with all degrees odd, $y\ne x$ two vertices, and $xw$ an edge with $w\ne y$. The number of hamiltonian paths of $G$ from $y$ to $x$ with last edge $wx$ and the number of hamiltonian cycles of $G-y$ through $xw$ have the same parity.
+\end{proposition}
+\begin{proof}
+Let $D=G-x-y$. It has at least two vertices, since $G$ has an even number of vertices and $x,y,w$ are distinct. A vertex of $D$ has even degree in $D$ if and only if it is adjacent to exactly one of $x,y$. By Lemma~\ref{lem:exchange}, applied to $D$ with $r=w$, the number of hamiltonian paths of $D$ from $w$ to a neighbour of $y$ and the number of those from $w$ to a neighbour of $x$ have the same parity. Adding $x$ and $y$ to the first paths, and $x$ to the second, we obtain the two numbers of the statement.
+\end{proof}
+
+Proposition~\ref{prop:parity} is immediate from Theorem~$0'$ of \cite{CE99}. The next lemma is known; the second part is Corollary~1.5 of Thomason \cite{Tho78}, as quoted in \cite[Section~3.2]{GMZ20}. We include the short proof.
+
+\begin{lemma}\label{lem:thomason}
+Let $C$ be a cubic graph. For every two edges with a common end, the number of hamiltonian cycles of $C$ through both has the same parity as $h(C)$. For every vertex $y$, $h(C-y)\equiv h(C)\pmod2$.
+\end{lemma}
+\begin{proof}
+At a given vertex let $n_1,n_2,n_3$ be the numbers of hamiltonian cycles through the three pairs of edges. By Proposition~\ref{prop:union} the sums $n_1+n_2$, $n_1+n_3$, $n_2+n_3$ are even. So the $n_i$ have the same parity, which is that of $n_1+n_2+n_3=h(C)$.
+
+For the second part let $x$ be a neighbour of $y$ and $xw$ an edge with $w\ne y$. As $x$ has degree $2$ in $C-y$, all hamiltonian cycles of $C-y$ contain $xw$. So by Proposition~\ref{prop:parity}, $h(C-y)$ has the parity of the number of hamiltonian paths of $C$ from $y$ to $x$ with last edge $wx$. Adding the edge $xy$ gives a bijection from these paths onto the hamiltonian cycles of $C$ through $yx$ and $xw$, and their number has the parity of $h(C)$ by the first part.
+\end{proof}
+
+Let $C$ be cubic and $y$ a vertex. As a sum of cycles, $S_y$ has degree $0$ or $2$ at every vertex. For $x\ne y$ and an edge $e$ at $x$ let $\pi_e(y,x)$ be the number of hamiltonian paths of $C$ from $y$ to $x$ with last edge $e$, and $\ell_e(y,x)$ the number of spanning lollipops with end $y$ and branch vertex $x$ that arrive at $x$ by $e$. By Proposition~\ref{prop:parity}, $e\in S_y$ if and only if $\pi_e(y,x)$ is odd; for $e=xy$ this holds as well, since then $\pi_e(y,x)=0$. So
+\begin{equation}\label{eq:onS}
+\text{if $x$ is on $S_y$, then $C$ has a hamiltonian path from $y$ to $x$.}
+\end{equation}
+
+\begin{lemma}\label{lem:law}
+Let $C$ be a cubic graph, $y\ne x$ two vertices and $e,f$ two edges at $x$. Then $\pi_e(y,x)+\pi_f(y,x)\equiv\ell_e(y,x)+\ell_f(y,x)\pmod2$. So if $x$ is not on $S_y$, the three numbers $\ell_e(y,x)$ have the same parity; they are odd if $(y,x)$ is not a null pair.
+\end{lemma}
+\begin{proof}
+Let $g=xw$ be the third edge at $x$. In $C-g$ the vertices $x$ and $w$ have degree $2$ and all others degree $3$. By Lemma~\ref{lem:exchange} the number of hamiltonian paths of $C-g$ that start at $y$ and end at $x$ or $w$ is even. Those that end at $x$ are counted by $\pi_e(y,x)+\pi_f(y,x)$. Those that end at $w$ pass $x$ by $e$ and $f$. Adding $g$ gives a bijection from them onto the spanning lollipops with end $y$ and branch vertex $x$ that arrive at $x$ by $e$ or $f$, so they are counted by $\ell_e(y,x)+\ell_f(y,x)$. If $w=y$, there are no such paths, and no such lollipops, since their cycle would contain $g$ and hence $y$.
+\end{proof}
+
+\begin{example}\label{ex:gp9}
+Let $C=GP(9,2)$ and $y=u_0$. The graph $C-y$ has three hamiltonian cycles, and $S_y$ is a cycle with $15$ vertices that misses $v_4$ and $v_5$ (Figure~\ref{fig:gp9}). For $x=v_4$ the numbers $\ell_e(y,x)$ are $1$, $3$ and $3$ for $e=v_4v_2$, $v_4v_6$ and $v_4u_4$. So $(u_0,v_4)$ is not a null pair.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.75,v/.style={circle,fill,inner sep=1.3pt},every node/.style={font=\small}]
+\foreach \i in {0,...,8}{
+ \coordinate (u\i) at ({90-40*\i}:2.3);
+ \coordinate (v\i) at ({90-40*\i}:1.35);
+}
+\foreach \i in {0,...,8}{
+ \pgfmathtruncatemacro{\j}{mod(\i+1,9)}
+ \pgfmathtruncatemacro{\k}{mod(\i+2,9)}
+ \draw[thin] (u\i)--(u\j) (u\i)--(v\i) (v\i)--(v\k);
+}
+\foreach \a/\b in {u1/u2,u1/v1,u2/v2,u3/u4,u3/v3,u4/u5,u5/u6,u6/v6,u7/u8,u7/v7,u8/v8,v0/v2,v0/v7,v1/v3,v6/v8}{\draw[line width=1.8pt] (\a)--(\b);}
+\foreach \i in {0,...,8}{\node[v] at (u\i){};\node[v] at (v\i){};}
+\foreach \i in {0,...,8}{\node at ({90-40*\i}:2.72){$u_\i$};}
+\node[circle,draw,inner sep=2.8pt] at (u0){};
+\node[circle,draw,inner sep=2.8pt] at (v4){};\node[circle,draw,inner sep=2.8pt] at (v5){};
+\end{tikzpicture}
+\caption{The graph $GP(9,2)$; the vertex $v_i$ is the inner neighbour of $u_i$. The thick edges form $S_{u_0}$. The circles mark $u_0$ and the two other vertices that are not on $S_{u_0}$, namely $v_4$ and $v_5$.}\label{fig:gp9}
+\end{figure}
+
+Next we describe the splitting of a 3H graph along a $3$-edge-cut. Let a cubic graph $C$ have a non-trivial $3$-edge-cut with sides $A,B$ and edges $e_1,e_2,e_3$. Let $C_A$ be the graph obtained from $C$ by replacing $B$ by one vertex $z$, and $C_B$ the graph obtained by replacing $A$ by one vertex $z'$. We keep the names $e_1,e_2,e_3$ for the three edges at $z$ and at $z'$.
+
+\begin{lemma}\label{lem:split}
+\textup{(a)} In a 3H graph every edge lies on exactly two hamiltonian cycles, and every two edges with a common end lie together on exactly one. A 3H graph has no edge cut with one or two edges.
+
+\textup{(b)} Let $C$ be a 3H graph with a non-trivial $3$-edge-cut, as above. No two of $e_1,e_2,e_3$ have a common end, and $C_A$ and $C_B$ are 3H graphs. For $i\ne j$ each of $A$, $B$ has exactly one hamiltonian path between the ends of $e_i$ and $e_j$ in it.
+
+\textup{(c)} A merger of two 3H graphs is a 3H graph.
+\end{lemma}
+\begin{proof}
+(a) By Proposition~\ref{prop:union} the hc-union is cubic, so it is the whole graph and every edge lies on exactly two of the three cycles. So the numbers $n_1,n_2,n_3$ in the proof of Lemma~\ref{lem:thomason} have pairwise sums $2$, and all are $1$. A hamiltonian cycle crosses an edge cut in an even, positive number of edges. So the edges of a cut with at most two edges would lie on all three cycles.
+
+(b) If $e_1$ and $e_2$ had a common end $s$ in $A$, then at most two edges would leave $A\setminus\{s\}$, namely $e_3$ and the third edge at $s$. As $A\ne\{s\}$, this contradicts~(a). So $C_A$ and $C_B$ are simple cubic graphs. Let $a_{ij}$ and $b_{ij}$ be the numbers of hamiltonian paths of $A$ and of $B$ between the ends of $e_i$ and $e_j$. A hamiltonian cycle of $C$ uses exactly two of the three cut edges, so $a_{ij}b_{ij}$ cycles use $e_i$ and $e_j$. These three numbers have sum $3$ and, since every $e_i$ is on two cycles, pairwise sums $2$. So all $a_{ij}$ and $b_{ij}$ are $1$, and $h(C_A)=a_{12}+a_{13}+a_{23}=3=h(C_B)$.
+
+(c) By~(a), exactly one hamiltonian cycle of each of the two graphs uses a given pair of edges at the deleted vertex. So exactly one hamiltonian cycle of the merger uses a given pair of cut edges.
+\end{proof}
+
+A triangle in a 3H graph with more than four vertices is a side of a non-trivial $3$-edge-cut. So every piece other than $K_4$ is triangle-free.
+
+\begin{proposition}\label{prop:piece}
+Let $C$ be a 3H graph with a non-trivial $3$-edge-cut, and let $y\in A$. Then $h(C-y)=h(C_A-y)$. So $h(C-y)=h(P-y)$, where $P$ is the piece that contains $y$.
+\end{proposition}
+\begin{proof}
+A hamiltonian cycle of $C-y$ meets $A\setminus\{y\}$ and $B$, so it uses exactly two cut edges $e_i,e_j$, and its part in $B$ is the hamiltonian path of $B$ between the ends of $e_i$ and $e_j$, which is unique by Lemma~\ref{lem:split}(b). Replacing this part by $z$ gives a bijection onto the hamiltonian cycles of $C_A-y$. The second statement follows by induction.
+\end{proof}
+
+\section{Klee-graphs}\label{sec:klee}
+
+\begin{proposition}\label{prop:klee}
+Every Klee-graph $C$ is a 3H graph with $h(C-y)=1$ for every vertex $y$, and it is hamilton-connected.
+\end{proposition}
+\begin{proof}
+A hamiltonian cycle of $K_4$ is the complement of a perfect matching, so $K_4$ has three, and $K_4-y$ is a triangle for every vertex $y$. Let $C$ be obtained from the Klee-graph $C'$ by replacing a vertex by a triangle. Then $C$ is a merger of $C'$ and $K_4$, and by induction and Lemma~\ref{lem:split}(c) it is a 3H graph. By Proposition~\ref{prop:piece}, applied to the cut between the triangle and the rest of $C$, $h(C-y)$ is $h(K_4-y)$ if $y$ is in the triangle and $h(C'-y)$ if it is not. The first number is $1$, and so is the second by induction.
+
+Let $y\neq x$. Since $h(C-y)=1$, $S_y$ is a hamiltonian cycle of $C-y$. So $x$ is on $S_y$, and \eqref{eq:onS} gives a hamiltonian path from $y$ to $x$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}(a)]
+Let $h(C-y)=1$ for every vertex $y$. As in the proof of Proposition~\ref{prop:klee}, $C$ is hamilton-connected, so it has no bad pair, and $G=C$ by Proposition~\ref{prop:union}. By Proposition~\ref{prop:klee} the hypothesis holds for Klee-graphs.
+\end{proof}
+
+\section{Null pairs and mergers}\label{sec:cuts}
+
+A \emph{theta} with branch vertices $u,x$ consists of three paths from $u$ to $x$ that pairwise have only $u$ and $x$ in common; it is spanning if it contains all vertices. The following is a consequence of Berman's theorem \cite{Ber86} on the parity of the number of spanning trees with given degrees (see \cite[Theorem~6]{CE99}).
+
+\begin{proposition}\label{prop:theta}
+Let $C$ be a cubic graph and $u\ne x$ two vertices. The number of spanning thetas of $C$ with branch vertices $u$ and $x$ has the same parity as $h(C)$. So if $h(C)$ is odd, any two vertices are joined by three internally disjoint paths that together contain all vertices.
+\end{proposition}
+\begin{proof}
+Let $x$ be adjacent to $u$. In a spanning theta with branch vertices $u,x$ the path that starts with the edge $ux$ is this edge. Deleting it gives a bijection onto the hamiltonian cycles of $C$ that avoid $ux$, that is, the cycles through the two other edges at $u$. Their number has the parity of $h(C)$ by Lemma~\ref{lem:thomason}.
+
+Let $x$ be not adjacent to $u$, let $b_1,b_2,b_3$ be the neighbours of $u$, and let $G$ be the graph obtained from $C$ by deleting the edges $ub_1$, $ub_2$ and adding the edge $ux$. We consider the spanning trees of $G$ that have degree $1$ at $u,b_1,b_2$, degree $3$ at $x$ and degree $2$ at all other vertices. At every vertex the degree in $G$ is larger by $1$, so an odd number of edges is not used. By Berman's theorem \cite[Theorem~6]{CE99} the number of these trees is even. A tree of this kind contains exactly one of the edges $ub_3$ and $ux$ at $u$. If it contains $ub_3$, it consists of three paths from $x$ to $u$, $b_1$ and $b_2$. Adding $ub_1$ and $ub_2$ gives a bijection from these trees onto the spanning thetas of $C$ with branch vertices $u$ and $x$. If it contains $ux$, then without $u$ it is a hamiltonian path of $C-u$ from $b_1$ to $b_2$. Adding $ub_1$ and $ub_2$ to this path gives a bijection from these trees onto the hamiltonian cycles of $C$ through $ub_1$ and $ub_2$, whose number has the parity of $h(C)$ by Lemma~\ref{lem:thomason}.
+\end{proof}
+
+Albert, Aldred, Holton and Sheehan \cite[Theorem~10]{AAHS01} prove that any two vertices of $GP(n,2)$ are joined by three such paths if and only if $n\equiv1,3\pmod6$. By \cite[Table~1]{CT12} these are the $n$ for which $h(GP(n,2))$ is odd, so Proposition~\ref{prop:theta} gives the ``if'' part.
+
+\begin{proposition}\label{prop:merge}
+Let $C$ be a 3H graph with a non-trivial $3$-edge-cut, and let $A,B,C_A,C_B,z,z'$ be as before Lemma~\ref{lem:split}.
+
+\textup{(a)} Let $y\ne x$ be in $A$. Then $\{y,x\}$ is a bad pair of $C$ if and only if it is a bad pair of $C_A$, and $(y,x)$ is a null pair of $C$ if and only if it is a null pair of $C_A$.
+
+\textup{(b)} Let $y\in A$ and $x\in B$. Then $x$ is on $S_y$ in $C$ if and only if $z$ is on $S_y$ in $C_A$.
+
+\textup{(c)} Let $y\in A$ and $x\in B$, and let neither $C_A$ nor $C_B$ have a null pair. Then $\{y,x\}$ is not a bad pair of $C$, and $(y,x)$ is not a null pair of $C$.
+\end{proposition}
+\begin{proof}
+(a) Consider a hamiltonian path of $C$ from $y$ to $x$, a spanning lollipop of $C$ with end $y$ and branch vertex $x$, or a hamiltonian cycle of $C-y$. The sum of its degrees over the vertices of $A$ is even, so it uses an even number of cut edges, and this number is $2$, since it contains the vertices of $B$. In $B$ all its degrees are $2$, and no component is a cycle inside $B$. So its part in $B$ is the unique hamiltonian path of $B$ between the ends of the two cut edges. Replacing this part by $z$ gives a bijection onto the objects of the same kind in $C_A$, and it preserves the edges at $x$. So $\pi_e(y,x)$, $\ell_e(y,x)$ and the edges of $S_y$ at $x$ are the same in $C$ and in $C_A$.
+
+(b) For $i\ne j$ let $H_{ij}$ be the hamiltonian cycle of $C_B$ through $e_i$ and $e_j$, and let $n_{ij}$ be the number of hamiltonian cycles of $C_A-y$ through $e_i$ and $e_j$. By the proof of Proposition~\ref{prop:piece}, on the edges with an end in $B$ the set $S_y$ is the sum modulo $2$ of those $H_{ij}$ for which $n_{ij}$ is odd. By Lemma~\ref{lem:thomason}, $n_{12}+n_{13}+n_{23}=h(C_A-y)$ is odd. If $z$ is on $S_y$ in $C_A$, the $n_{ij}$ do not all have the same parity, so exactly one of them is odd, and all vertices of $B$ are on $S_y$. If $z$ is not on $S_y$ in $C_A$, all three are odd. Every edge of $C_B$ lies on exactly two of the cycles $H_{12},H_{13},H_{23}$, so $S_y$ has no edge with an end in $B$.
+
+(c) \emph{There is a hamiltonian path from $y$ to $x$.} If $z$ is on $S_y$ in $C_A$, this follows from~(b) and~\eqref{eq:onS}. If $z'$ is on $S_x$ in $C_B$, it follows in the same way with the roles of $y$ and $x$ exchanged. Otherwise all numbers $\ell_e(y,z)$ in $C_A$ and $\ell_e(x,z')$ in $C_B$ are odd by Lemma~\ref{lem:law}, since there are no null pairs. So $C_A$ has a spanning lollipop with end $y$ and branch vertex $z$ that arrives at $z$ by $e_1$, and $C_B$ has one with end $x$ and branch vertex $z'$ that arrives at $z'$ by $e_2$. Without $z$ and $z'$ they consist of a path from $y$ to the end of $e_1$ and a path between the ends of $e_2$ and $e_3$, which together cover $A$, and of a path from $x$ to the end of $e_2$ and a path between the ends of $e_1$ and $e_3$, which together cover $B$. With $e_1$, $e_3$ and $e_2$, used in this order, they form a hamiltonian path of $C$ from $y$ to $x$.
+
+\emph{The pair $(y,x)$ is not null.} Let $x$ be not on $S_y$ in $C$. By Lemma~\ref{lem:law} the three numbers $\ell_e(y,x)$ in $C$ have the same parity. So it is enough to show that their sum, the number of all spanning lollipops $L$ of $C$ with end $y$ and branch vertex $x$, is odd. By~(b), $z$ is not on $S_y$ in $C_A$. So the numbers $\pi_{e_i}(y,z)$ in $C_A$ are even, and the numbers $\ell_{e_i}(y,z)$ in $C_A$ are odd by Lemma~\ref{lem:law}. The sum of the degrees of $L$ over $A$ is odd, so $L$ uses one or three cut edges.
+
+If $L$ uses only $e_i$, its part in $A$ is a hamiltonian path of $A$ from $y$ to the end of $e_i$. This part can be chosen in $\pi_{e_i}(y,z)$ ways, independently of the part in $B$. So the number of these lollipops is even.
+
+If $L$ uses all three cut edges, its part in $A$ has degree $1$ at $y$ and, with the cut edges, degree $2$ at all other vertices, and it contains no cycle. So it consists of a path from $y$ to the end of some $e_i$ and a path between the ends of the other two cut edges. This is a spanning lollipop of $C_A$ with end $y$ and branch vertex $z$ that arrives by $e_i$, without $z$; there are $\ell_{e_i}(y,z)$ choices, an odd number. The part of $L$ in $B$, with $z'$ and the cut edges, is a spanning subgraph $R$ of $C_B$ with degree $3$ at $z'$ and $x$ and degree $2$ elsewhere, and no component of $R$ is a cycle. So $R$ is connected and is either a theta with branch vertices $z',x$ or a \emph{dumbbell}, that is, two disjoint cycles through $z'$ and through $x$, and a path from $z'$ to $x$. Conversely, let such an $R$ and an $i$ be given, and put a part in $A$ of the kind described in the place of $z'$. If $R$ is a theta, the result is a lollipop with end $y$ and branch vertex $x$ for all three $i$. If $R$ is a dumbbell whose middle path starts with $e_k$, it is one for the two values $i\ne k$, but for $i=k$ it contains a cycle through $A$ that avoids $x$. So a theta accounts for a sum of three odd numbers of lollipops, and a dumbbell for a sum of two. Hence, modulo $2$, the number of lollipops with three cut edges is the number of spanning thetas of $C_B$ with branch vertices $z'$ and $x$. By Proposition~\ref{prop:theta} it is odd, since $h(C_B)=3$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}(a)]
+We use induction on the number of pieces. For one piece there is nothing to prove. Otherwise let the first split give $C_A$ and $C_B$. By induction neither has a null pair, and their bad pairs, as far as they consist of vertices of $C$, are the bad pairs of the pieces. By Proposition~\ref{prop:merge}(a) and~(c), $C$ has no null pair, and its bad pairs are the bad pairs of $C_A$ in $A$ and those of $C_B$ in $B$.
+\end{proof}
+
+\begin{corollary}\label{cor:onepiece}
+Let $C$ be a 3H graph with at most one piece $P$ that is not $K_4$. The bad pairs of $C$ are the bad pairs of $P$ whose two vertices are vertices of $C$; if all pieces are $K_4$, there are none.
+\end{corollary}
+\begin{proof}
+If $y$ and $x$ lie in the same piece, Proposition~\ref{prop:merge}(a), applied to every split, shows that they form a bad pair of $C$ if and only if they do so in this piece; $K_4$ has no bad pair. Let them lie in different pieces. One of them, say $y$, lies in a piece $K_4$. Consider the split at which $y$ and $x$ are separated, with $y\in A$. By Proposition~\ref{prop:piece}, $h(C_A-y)=h(K_4-y)=1$. So $S_y$ in $C_A$ is a hamiltonian cycle of $C_A-y$, and $z$ is on it. By Proposition~\ref{prop:merge}(b) and~\eqref{eq:onS} the graph that is split has a hamiltonian path from $y$ to $x$, and by Proposition~\ref{prop:merge}(a), applied to the earlier splits, so has $C$.
+\end{proof}
+
+By Corollary~\ref{cor:onepiece} and the theorem of Alspach and Liu, every 3H graph with one piece $GP(6m+3,2)$ and all other pieces $K_4$ is hamilton-connected; no computation is needed for this.
+
+\section{The graphs \texorpdfstring{$GP(6m+3,2)$}{GP(6m+3,2)}}\label{sec:gp}
+
+\begin{proposition}\label{prop:gp}
+For every $m\ge1$ the graph $GP(6m+3,2)$ has no null pair and no bad pair.
+\end{proposition}
+
+The part on bad pairs is the theorem of Alspach and Liu \cite{AL09,Ric13}.
+
+\begin{proof}
+Let $n=6m+3$, and let $\Gamma$ be the infinite graph with the vertices $u_i,v_i$ and the edges $u_iu_{i+1}$, $u_iv_i$, $v_iv_{i+2}$, $i\in\mathbb Z$. The \emph{column} $i$ of $GP(n,2)$ or of $\Gamma$ is $\{u_i,v_i\}$. A \emph{strip} of length $L\ge2$ is the subgraph of $\Gamma$ induced by $L$ consecutive columns, together with the six edges that leave it, three on the left and three on the right, as dangling edges. A \emph{path system} of the strip is a set of disjoint paths in the strip together with some of the dangling edges, such that every vertex has degree $2$; so every path starts and ends with a dangling edge, and cycles are not allowed. The \emph{pattern} of the path system says which dangling edges are used and which are joined to each other. The \emph{state} of the strip is the function that assigns to every pattern the number of path systems with this pattern. If one column is added on the right, the new state is obtained from the old one by a linear map with non-negative integer coefficients that does not depend on $L$. So the state modulo $2$ of the strip of length $L$ determines that of the strip of length $L+1$, and the \emph{support}, the set of patterns with a positive number, does the same. The computation gives that the states of the strips of lengths $2$ and $8$ are equal modulo $2$, and that the strips of lengths $5$ and $11$ have the same support.
+So from length $5$ on both the states modulo $2$ and the supports have period $6$.
+
+Let $y\ne x$ be two vertices of $GP(n,2)$. By rotation we may assume that $y$ is in column $0$; let $x$ be in column $c$. If $c\ne0$, the columns other than $0$ and $c$ form two strips of lengths $a=c-1$ and $b=n-c-1$, with $a+b=n-2$. If $c=0$, they form one strip of length $n-1$, and two of its dangling edges are the same edge $v_{n-1}v_1$ of $GP(n,2)$. An edge between the two strips is a dangling edge of both. The six numbers $\pi_e(y,x)$, $\ell_e(y,x)$ are sums of products of entries of the states of the strips, and the way in which they are formed depends only on the kinds of $y$ and $x$ (outer or inner), on whether $c=0$, and on the strips of length $0$ or $1$, if there are any, which are kept as they are. Indeed, the cycle of a lollipop passes through $x$, so its parts in the strips are paths, and whether a cycle that avoids $x$ arises depends only on the patterns. By Proposition~\ref{prop:parity}, $(y,x)$ is a null pair if and only if all six numbers are even. So whether $(y,x)$ is a null pair depends only on the states modulo $2$, and whether $\{y,x\}$ is a bad pair depends only on the supports.
+
+Let $n\ge27$. Then one of the strips has length at least $13$, and it can be shortened by $6$ to length at least $7$. This gives a pair in $GP(n-6,2)$ that is null, or bad, if and only if the pair of $y$ and $x$ is. So it is enough to check $n=9$, $15$ and $21$. For these $n$ we computed the six numbers for $y\in\{u_0,v_0\}$ and all $x\ne y$. There is no null pair and no bad pair.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}(b)]
+The graph $K_4$ has no bad pair, and no null pair, since $S_y$ is a triangle that contains all vertices other than $y$. The graphs $GP(6m+3,2)$ have no bad pair and no null pair by Proposition~\ref{prop:gp}. By Proposition~\ref{prop:merge}(a) and~(c), a merger of two 3H graphs without bad pairs and null pairs has neither. By induction $C$ is hamilton-connected, and $G=C$ by Proposition~\ref{prop:union}. A graph in which a degree $2k+1\geq5$ occurs is not cubic, and the last statement follows.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}(b)]
+Let $C$ be a smallest 3H graph with a bad pair or a null pair. If $C$ had a non-trivial $3$-edge-cut, then the smaller 3H graphs $C_A$ and $C_B$ would have neither bad pairs nor null pairs, and by Proposition~\ref{prop:merge} neither would $C$. So $C$ has no non-trivial $3$-edge-cut. As $C\ne K_4$, it is triangle-free. By \cite[Theorem~3.11]{GMZ20} the only triangle-free 3H graphs with at most $32$ vertices are $GP(9,2)$ and $GP(15,2)$, and they have no bad pair and no null pair by Proposition~\ref{prop:gp}. So $C$ has at least $34$ vertices.
+\end{proof}
+
+\begin{corollary}[given {\cite[Theorem~3.11]{GMZ20}}]\label{cor:32}
+Every odd 3H graph with at most $32$ vertices is cubic.
+\end{corollary}
+\begin{proof}
+Let $C$ be the hc-union. Every piece of $C$ is $K_4$ or triangle-free with at most $32$ vertices, so by \cite[Theorem~3.11]{GMZ20} it is $K_4$, $GP(9,2)$ or $GP(15,2)$, and Theorem~\ref{thm:A}(b) applies.
+\end{proof}
+
+\section{The reduction}\label{sec:red}
+
+\begin{lemma}\label{lem:near}
+Let $C$ be a cubic graph with $h(C)$ odd, and let $y$ be a vertex.
+
+\textup{(a)} Every vertex $x\ne y$ at distance at most $2$ from $y$ is on $S_y$. So the vertices of a bad pair of $C$ have distance at least $3$.
+
+\textup{(b)} Let $x\ne y$ be not on $S_y$, and let $x'$ be a neighbour of $x$. Then $C-y$ has at least two hamiltonian paths from $x$ to $x'$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:thomason}, $h(C-y)$ is odd. A neighbour $w$ of $y$ has degree $2$ in $C-y$, so both its edges in $C-y$ lie on all hamiltonian cycles of $C-y$ and hence in $S_y$. So $w$ and its neighbours other than $y$ are on $S_y$. The second sentence of~(a) follows with~\eqref{eq:onS}.
+
+For~(b), $x$ is not adjacent to $y$ by~(a), and every edge at $x$ lies on an even number of hamiltonian cycles of $C-y$. If $xx'$ lay on none, the two other edges at $x$ would lie on all of them, and their number $h(C-y)$ is odd. So $xx'$ lies on at least two. Delete the edge $xx'$ from them.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+By Proposition~\ref{prop:union}, $C$ is a 3H graph and a spanning subgraph of $G$. Let $y$ be a vertex with $\deg_G(y)>3$. The number $\deg_G(y)-3$ is even and positive, so there are two edges $yx$ and $yx'$ of $G$ outside $C$, and $\{y,x\}$, $\{y,x'\}$ are bad pairs of $C$ by Proposition~\ref{prop:union}. If $C-y$ had a hamiltonian path from $x$ to $x'$, this path with the edges $x'y$ and $yx$ would be a hamiltonian cycle of $G$ that is not in $C$, a contradiction. By Lemma~\ref{lem:near}(a), $x$ and $x'$ have distance at least $3$ from $y$. By~\eqref{eq:onS}, $x$ is not on $S_y$. So by Lemma~\ref{lem:near}(b), $x'$ is not a neighbour of $x$.
+
+Let $k\ge2$ and let no 3H graph have three such vertices. A graph with degrees $3$ and $2k+1$, both occurring, is not cubic, so it does not have exactly three hamiltonian cycles. So $h(3,2k+1)\ne3$. Since $3\le h(3,2k+1)\le4$ by \cite[Observation~3 and Proposition~3]{GJLSZ24}, we have $h(3,2k+1)=4$.
+\end{proof}
+
+\section{Edge cuts with four edges}\label{sec:four}
+
+Let $A$ be one side of an edge cut with four edges in a cubic graph. We label the cut edges $1,2,3,4$, and we write $s_i$ for the end of the edge $i$ in $A$; these ends need not be distinct. For $i\ne j$ let $p_{ij}$ be the number of hamiltonian paths of $A$ from $s_i$ to $s_j$. Let $q_1,q_2,q_3$ be the numbers of pairs of disjoint paths that together cover $A$ and join the ends in the pairings $12|34$, $13|24$, $14|23$, in this order. A path may consist of one vertex.
+
+\begin{lemma}\label{lem:pole}
+If $A$ has at least two vertices, then
+\[
+p_{12}\equiv p_{34}\equiv q_2+q_3,\qquad p_{13}\equiv p_{24}\equiv q_1+q_3,\qquad p_{14}\equiv p_{23}\equiv q_1+q_2\pmod2.
+\]
+\end{lemma}
+\begin{proof}
+By symmetry it is enough to show that $p_{13}+q_1+q_3$ is even. Two disjoint paths cannot both end at the same vertex. So if $s_1=s_3$, then $q_1=q_3=0$, and $p_{13}=0$, since $A$ has more than one vertex. Let $s_1\ne s_3$. If $s_2\ne s_4$, let $H$ be the multigraph obtained from $A$ by adding an edge $g$ from $s_2$ to $s_4$; if $s_2=s_4$, let $H=A$. In both cases $s_1$ and $s_3$ are the vertices of even degree of $H$. By Lemma~\ref{lem:exchange} the number of hamiltonian paths of $H$ from $s_1$ to $s_3$ is even. Those without $g$ are counted by $p_{13}$. Deleting $g$ from the others gives two disjoint paths with the pairing $12|34$ or $14|23$, so they are counted by $q_1+q_3$. If $s_2=s_4$, there are no others, and $q_1=q_3=0$.
+\end{proof}
+
+We call $A$, with its labelling, \emph{thin} if $p_{12}=p_{34}=1$, $p_{13}=p_{24}=0$, $p_{14}$ and $p_{23}$ are odd, $q_1=q_3=0$ and $q_2=1$.
+
+\begin{proposition}\label{prop:cut}
+Let $A$ and $B$ be the sides of an edge cut with four edges in a 3H graph, each with at least two vertices, and let $p'_{ij}$, $q'_i$ be the numbers for $B$. After relabelling the cut edges and possibly exchanging $A$ and $B$, the side $A$ is thin, and $B$ satisfies $p'_{12}=p'_{34}=1$, $p'_{14}=p'_{23}=0$, $p'_{13}$ and $p'_{24}$ are odd, and either $q'_1=1$, $q'_2$ is odd and $q'_3=0$, or $q'_1=0$, $q'_2$ is even and $q'_3=1$.
+\end{proposition}
+\begin{proof}
+A hamiltonian cycle uses two or four cut edges, and every cut edge lies on exactly two of the three cycles. So one cycle uses all four cut edges, and the other two use complementary pairs, say $\{1,2\}$ and $\{3,4\}$. Exactly $p_{ij}p'_{ij}$ hamiltonian cycles use only the cut edges $i$ and $j$. Two pairs of paths, one in $A$ and one in $B$, form a hamiltonian cycle if and only if their pairings differ. So $p_{12}p'_{12}=p_{34}p'_{34}=1$, the other products $p_{ij}p'_{ij}$ are $0$, and
+\begin{equation}\label{eq:q}
+\sum_{i\ne j}q_iq'_j=1.
+\end{equation}
+By Lemma~\ref{lem:pole}, $q_2+q_3$ and $q'_2+q'_3$ are odd. Exchanging the labels $3$ and $4$ exchanges $q_2$ with $q_3$ and $q'_2$ with $q'_3$.
+
+Let $q_1$ or $q'_1$ be positive, and exchange the sides if necessary so that $q'_1>0$. One of $q_2,q_3$ is odd; we relabel so that it is $q_2$. Then $q'_1q_2$ is the only non-zero term in~\eqref{eq:q}. So $q'_1=q_2=1$ and $q_3=q'_3=0$. Hence $q'_2$ is odd, and $q_1q'_2=0$ gives $q_1=0$.
+
+Let $q_1=q'_1=0$. Then $q_2q'_3+q_3q'_2=1$, and we relabel so that $q_2=q'_3=1$ and $q_3q'_2=0$. By the parities, $q_3$ and $q'_2$ are even. If $q_3\neq0$, then $q'_2=0$, and we exchange the sides and the labels $3$ and $4$. So we may assume $q_3=0$.
+
+In both cases the values of $q_i$ and $q'_i$ are as stated. By Lemma~\ref{lem:pole}, $p_{14}$, $p_{23}$, $p'_{13}$ and $p'_{24}$ are odd. Since the products $p_{ij}p'_{ij}$ vanish for these pairs, $p'_{14}=p'_{23}=0$ and $p_{13}=p_{24}=0$.
+\end{proof}
+
+Let $D_{14|23}$ be the graph that consists of two adjacent vertices, one with the dangling edges $1,4$ and the other with $2,3$. Let $D_{13|24}$ be defined similarly, and let $Q$ be the $4$-cycle whose vertices carry the dangling edges $1,2,4,3$ in this cyclic order (Figure~\ref{fig:poles}). We write $A+D_{14|23}$ for the cubic graph obtained by joining each $s_i$ to the dangling edge $i$, and similarly for the other graphs.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.75,v/.style={circle,fill,inner sep=1.3pt},every node/.style={font=\small}]
+\foreach \x/\a/\b/\c/\d in {0/1/4/2/3,4.6/1/3/2/4}{
+\begin{scope}[shift={(\x,0)}]
+\node[v] (u) at (0,0){};\node[v] (w) at (1.2,0){};\draw (u)--(w);
+\draw (u)--(-0.7,0.6) node[left]{$\a$};\draw (u)--(-0.7,-0.6) node[left]{$\b$};
+\draw (w)--(1.9,0.6) node[right]{$\c$};\draw (w)--(1.9,-0.6) node[right]{$\d$};
+\end{scope}}
+\node at (0.6,-1.15){$D_{14|23}$};\node at (5.2,-1.15){$D_{13|24}$};
+\begin{scope}[shift={(9.4,-0.45)}]
+\node[v] (a) at (0,0.9){};\node[v] (b) at (0.9,0.9){};\node[v] (c) at (0.9,0){};\node[v] (d) at (0,0){};
+\draw (a)--(b)--(c)--(d)--(a);
+\draw (a)--(-0.5,1.3) node[left]{$1$};\draw (b)--(1.4,1.3) node[right]{$2$};\draw (c)--(1.4,-0.4) node[right]{$4$};\draw (d)--(-0.5,-0.4) node[left]{$3$};
+\node at (0.45,-0.7){$Q$};
+\end{scope}
+\end{tikzpicture}
+\caption{The graphs $D_{14|23}$, $D_{13|24}$ and $Q$ with their dangling edges.}\label{fig:poles}
+\end{figure}
+
+\begin{proposition}\label{prop:close}
+Let $A$ and $B$ be as in the conclusion of Proposition~\ref{prop:cut}. Then $A+D_{14|23}$, $A+Q$ and $B+D_{13|24}$ are 3H graphs.
+\end{proposition}
+\begin{proof}
+Since $p_{14}$ and $p_{23}$ are positive and $A$ has at least two vertices, $s_1\ne s_4$ and $s_2\ne s_3$. So $A+D_{14|23}$ is simple. In the same way $B+D_{13|24}$ is simple, and $A+Q$ is simple in any case. The numbers for $D_{14|23}$ are $1$ for the paths $12,13,24,34$ and for the pairing $14|23$, and $0$ otherwise. The numbers for $Q$ are $1$ for the paths $12,24,34,13$ and for the pairings $12|34$ and $13|24$, and $0$ otherwise. Counting as in the proof of Proposition~\ref{prop:cut} we obtain
+\begin{align*}
+h(A+D_{14|23})&=p_{12}+p_{13}+p_{24}+p_{34}+(q_1+q_2)=1+0+0+1+1=3,\\
+h(A+Q)&=p_{12}+p_{13}+p_{24}+p_{34}+(q_2+q_3)+(q_1+q_3)=1+0+0+1+1+0=3,\\
+h(B+D_{13|24})&=p'_{12}+p'_{14}+p'_{23}+p'_{34}+(q'_1+q'_3)=1+0+0+1+1=3.\qedhere
+\end{align*}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}]
+Let $C$ be a 3H graph of girth $4$ with $34$ or $36$ vertices.
+
+\emph{$C$ has no non-trivial $3$-edge-cut.} Assume that it has one. In each of its two sides choose a subset with as few vertices as possible that is a side of a non-trivial $3$-edge-cut of $C$. We call these subsets $A_1$ and $A_2$, and $K_i$ is the 3H graph obtained from $C$ by replacing the complement of $A_i$ by one vertex. If $K_i$ had a non-trivial $3$-edge-cut, its side without the new vertex would be a side of such a cut of $C$ and properly contained in $A_i$, against the choice of $A_i$. So $K_i$ has no such cut. As $C$ has no triangle, $K_i\ne K_4$. So $K_i$ is triangle-free, and by \cite[Theorem~3.11]{GMZ20} it has at least $18$ vertices. Since $|A_1|+|A_2|\le36$, it has at most $20$, and so it is $GP(9,2)$ by the same theorem. Let $Z$ be a $4$-cycle of $C$. At most two vertices are outside $A_1\cup A_2$, so $Z$ has a vertex in some $A_i$. As $GP(9,2)$ has girth $5$, $Z$ does not lie in $A_i$, so it uses two edges of the cut at $A_i$. By Lemma~\ref{lem:split}(b) these have no common end. So $Z$ has exactly two vertices in $A_i$, and they form a triangle of $K_i$ with the new vertex, a contradiction.
+
+\emph{A smaller 3H graph.} So $C$ has no non-trivial $3$-edge-cut, and it is triangle-free. Hence a $4$-cycle of $C$ has no chord, and it is a side of a $4$-edge-cut. For a $4$-cycle two of the three numbers $q_i$ are $1$, so it is not thin for any labelling. By Proposition~\ref{prop:cut} the other side $A$ is thin, for a suitable labelling. It has $|C|-4$ vertices, and $K=A+D_{14|23}$ is a 3H graph with $|C|-2$ vertices. Let $u$ be the vertex of $D_{14|23}$ with the edges $1,4$, and $w$ the one with the edges $2,3$. Since $q_3=0$, no $2$-factor of $K$ consists of two cycles, one through $u$ and one through $w$: the edge $uw$ would not be in it, and without $u$ and $w$ it would be a pair of paths with the pairing $14|23$.
+
+We show that $K$ has no non-trivial $3$-edge-cut. Let $X,Y$ be the sides of one. If $u,w\in X$, then $Y\subseteq A$ is a side of a non-trivial $3$-edge-cut of $C$, which is impossible; the same holds for $Y$. So let $u\in X$ and $w\in Y$. Then $uw$ is a cut edge. Let $K_X,K_Y,z,z'$ be defined for this cut like $C_A,C_B,z,z'$. By Lemmas~\ref{lem:split}(b) and~\ref{lem:thomason} the graphs $K_X-z$ and $K_Y-z'$ have an odd number of hamiltonian cycles. One hamiltonian cycle of each gives a $2$-factor of $K$ with one cycle through $u$ and one through $w$, a contradiction.
+
+If $|C|=34$, then $K$ has $32$ vertices, and it is triangle-free, since it has no non-trivial $3$-edge-cut and is not $K_4$. This contradicts \cite[Theorem~3.11]{GMZ20}. If $|C|=36$, then $K$ is a graph as in the theorem.
+
+\emph{The converse.} Let $K$ be a 3H graph with $34$ vertices, without a non-trivial $3$-edge-cut, with an edge $uw$ as in the theorem, and let $A=K-u-w$. By Lemma~\ref{lem:split}(a) two hamiltonian cycles of $K$ use $uw$, and every other edge at $u$ and at $w$ is on exactly one of them. So we can label the other edges at $u$ by $1,4$ and those at $w$ by $2,3$ such that $p_{12}=p_{34}=1$ and $p_{13}=p_{24}=0$. The third hamiltonian cycle avoids $uw$, so $q_1+q_2=1$. By the property of $uw$, $q_3=0$. By Lemma~\ref{lem:pole}, $q_2\equiv p_{12}=1$, so $q_2=1$ and $q_1=0$, and $p_{14}$ and $p_{23}$ are odd. So $A$ is thin, and by the count in the proof of Proposition~\ref{prop:close} the graph $A+Q$ is a 3H graph. It has $36$ vertices and contains a $4$-cycle. The graph $K$ is triangle-free. So a triangle of $A+Q$ would consist of two adjacent vertices of $Q$ and a common end of their dangling edges. One of these two edges is at $u$ and the other at $w$ in $K$, so $K$ would have a triangle, a contradiction. So $A+Q$ has girth $4$.
+\end{proof}
+
+\section{Computation and formalization}\label{sec:comp}
+
+Apart from the numbers in Example~\ref{ex:gp9}, the only computation of ours is that in Proposition~\ref{prop:gp}; it is used in Theorem~\ref{thm:A}(b), Theorem~\ref{thm:C}(b) and Corollary~\ref{cor:32}. All numbers are exact integers. To find $\pi_e(y,x)$ and $\ell_e(y,x)$ in $GP(n,2)$, delete $x$, so that its three edges become dangling edges. Process the edges of the remaining graph one after the other and decide for each whether it is used. At every step keep, for the vertices that have both processed and unprocessed edges, which of them are ends of the paths formed so far and how these ends are joined, with the number of ways to reach this situation. An edge that would close a cycle is not used; when the last edge at a vertex is processed, the vertex must have degree $2$, or degree $1$ if it is $y$. At the end, the used dangling edges and the way in which they are joined tell whether the object is a hamiltonian path from $y$ to $x$ or a spanning lollipop, and by which edge it arrives at $x$. The states of the strips are computed in the same way, with six dangling edges. Every set of edges is either counted or excluded for one of these reasons, so the computation is exhaustive.
+
+\paragraph{Verification.} A second program, which shares no code with the first, computes the numbers $\pi_e(y,x)$ and $\ell_e(y,x)$ for $n=9,15,21$ by listing the hamiltonian paths of $GP(n,2)$ from $y$ one by one; a path whose last vertex has an edge outside the path to an earlier vertex $x\ne y$ gives a spanning lollipop with branch vertex $x$, and every lollipop arises from two such paths. The two programs agree. The states of the strips are also computed by a third program, which shares no code with the other two; it processes the vertices, not the edges, one after the other and keeps the pairs of open edges that are joined. It also finds that the states for lengths $2$ and $8$ are equal modulo $2$ and that the supports for lengths $5$ and $11$ are equal.
+
+\paragraph{Formalization.} The following statements are proved in Lean~4 with Mathlib, with no unproved hypothesis. Lemma~\ref{lem:exchange} is \texttt{even\_\allowbreak paths\_\allowbreak to\_\allowbreak even}, for simple graphs only. The second sentence of Proposition~\ref{prop:union} is \texttt{hcUnion\_\allowbreak cubic}, for the properties of $C$, and \texttt{hcUnion\_\allowbreak extra\_\allowbreak edge}, for the edges outside $C$. Proposition~\ref{prop:parity} is \texttt{hamPath\_\allowbreak parity}. Proposition~\ref{prop:klee} is \texttt{klee\_\allowbreak cubic}, \texttt{klee\_\allowbreak deleted\_\allowbreak unique} and \texttt{klee\_\allowbreak hamConnected}; Klee-graphs are defined there by induction, and the replaced vertex keeps its name as a vertex of the new triangle. Theorem~\ref{thm:A}(a) is \texttt{eq\_\allowbreak hcUnion\_\allowbreak of\_\allowbreak deleted\_\allowbreak unique} and, for Klee-graphs, \texttt{eq\_\allowbreak hcUnion\_\allowbreak of\_\allowbreak klee}. Theorems~\ref{thm:A}(b), \ref{thm:B}, \ref{thm:C} and~\ref{thm:D} are not formalized.
+
+\section{Open questions}\label{sec:open}
+
+\begin{question}
+Is there a 3H graph with vertices $y,x,x'$ as in Theorem~\ref{thm:B}? Is there a 3H graph with a bad pair, or one with a null pair?
+\end{question}
+
+\begin{question}
+Is there a cubic graph of girth $4$ with $36$ vertices and exactly three hamiltonian cycles? (See Theorem~\ref{thm:D}.)
+\end{question}
+
+\section*{Acknowledgements}
+Bal\'azs Pej\'o was supported by the J\'anos Bolyai Research Scholarship of the Hungarian Academy of Sciences (BO/00148/26).
+
+\section*{Declaration of generative AI use}
+Bal\'azs Pej\'o, working with Claude Opus, found the results of this paper. Claude Opus wrote the arguments, the programs and the text, and Claude Fable and Claude Mythos checked them. The author takes full responsibility for the content of the published article.
+
+\section*{Data availability statement}
+The supplementary material, available at \url{https://github.com/pidzso/hm20}, contains the programs for Proposition~\ref{prop:gp} and Example~\ref{ex:gp9}, with control cases in which null pairs and bad pairs must be found, and the Lean~4 formalization described in Section~\ref{sec:comp}.
+
+{\small\begin{thebibliography}{99}
+
+\bibitem{AAHS01} M. Albert, R. E. L. Aldred, D. Holton, J. Sheehan, On $3^*$-connected graphs, \emph{Australas. J. Combin.} 24 (2001) 193--207.
+
+\bibitem{AL09} B. Alspach, J. Liu, On the Hamilton connectivity of generalized Petersen graphs, \emph{Discrete Math.} 309 (2009) 5461--5473. \url{https://doi.org/10.1016/j.disc.2008.12.016}
+
+\bibitem{Bar87} C. A. Barefoot, Hamiltonian connectivity of the Halin graphs, \emph{Congr. Numer.} 58 (1987) 93--102.
+
+\bibitem{Ber86} K. A. Berman, Parity results on connected $f$-factors, \emph{Discrete Math.} 59 (1986) 1--8. \url{https://doi.org/10.1016/0012-365X(86)90063-4}
+
+\bibitem{CE99} K. Cameron, J. Edmonds, Some graphic uses of an even number of odd nodes, \emph{Ann. Inst. Fourier} 49 (1999) 815--827. \url{https://doi.org/10.5802/aif.1694}
+
+\bibitem{CT12} G. L. Chia, C. Thomassen, On the number of longest and almost longest cycles in cubic graphs, \emph{Ars Combin.} 104 (2012) 307--320.
+
+\bibitem{CY95} G. L. Chia, Q. R. Yu, On the number of Hamilton cycles in cubic graphs, \emph{Congr. Numer.} 110 (1995) 13--32.
+
+\bibitem{GJLSZ24} J. Goedgebeur, J. Jooken, O.-H. S. Lo, B. Seamone, C. T. Zamfirescu, Few hamiltonian cycles in graphs with one or two vertex degrees, \emph{Math. Comp.} 93 (2024) 3059--3082. \url{https://doi.org/10.1090/mcom/3943}. Numbering as in arXiv:2211.08105v1.
+
+\bibitem{GMZ20} J. Goedgebeur, B. Meersman, C. T. Zamfirescu, Graphs with few hamiltonian cycles, \emph{Math. Comp.} 89 (2020) 965--991. \url{https://doi.org/10.1090/mcom/3465}. Numbering as in arXiv:1812.05650v2.
+
+\bibitem{GZ96} J. L. Goldwasser, C.-Q. Zhang, On minimal counterexamples to a conjecture about unique edge-3-coloring, \emph{Congr. Numer.} 113 (1996) 143--152.
+
+\bibitem{GT26} Graph Theory LLM Proofs, record \texttt{attacks\_landmark/bm-085}, repository of proofs written by a language model, not refereed, 2026. \url{https://github.com/graph-theory-AI/Graph-Theory-LLM-Proofs}
+
+\bibitem{KHH06} S.-S. Kao, K.-M. Hsu, L.-H. Hsu, Cubic planar hamiltonian graphs of various types, \emph{Discrete Math.} 306 (2006) 1364--1389. \url{https://doi.org/10.1016/j.disc.2005.08.011}
+
+\bibitem{KHHH13} S.-S. Kao, H.-M. Huang, K.-M. Hsu, L.-H. Hsu, Cubic 1-fault-tolerant hamiltonian graphs, globally $3^*$-connected graphs, and super 3-spanning connected graphs, \emph{Ars Combin.} 110 (2013) 301--322.
+
+\bibitem{KMZ25} F. Kardo\v{s}, E. M\'a\v{c}ajov\'a, J. P. Zerafa, Three-cuts are a charm: acyclicity in 3-connected cubic graphs, \emph{Combinatorica} 45 (2025) 11. \url{https://doi.org/10.1007/s00493-024-00126-y}
+
+\bibitem{Ric13} R. B. Richter, Hamilton paths in generalized Petersen graphs, \emph{Discrete Math.} 313 (2013) 1338--1341. \url{https://doi.org/10.1016/j.disc.2013.02.021}
+
+\bibitem{Sch89} A. J. Schwenk, Enumeration of Hamiltonian cycles in certain generalized Petersen graphs, \emph{J. Combin. Theory Ser. B} 47 (1989) 53--59. \url{https://doi.org/10.1016/0095-8956(89)90064-6}
+
+\bibitem{Tho78} A. G. Thomason, Hamiltonian cycles and uniquely edge colourable graphs, \emph{Ann. Discrete Math.} 3 (1978) 259--268. \url{https://doi.org/10.1016/S0167-5060(08)70511-9}
+
+\end{thebibliography}}
+
+\end{document}
