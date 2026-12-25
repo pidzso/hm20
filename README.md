@@ -36,7 +36,7 @@ By Proposition 2.3, a null pair (y,x) is one for which the numbers pi_e(y,x) of 
 
 ## Lean formalization
 
-`lean/HamCycles.lean` contains Lean 4 proofs, with Mathlib, of Lemma 2.1 (for simple graphs), the second sentence of Proposition 2.2, Proposition 2.3, Proposition 3.1 and Theorem A(a). `lean/README.md` explains the definitions, lists every theorem with its statement in the paper, says what is not formalized and how to check the file, and describes the two scripts in `lean/gen/`.
+`lean/HamCycles.lean` contains Lean 4 proofs, with Mathlib, of Lemma 2.1 (for simple graphs), the second sentence of Proposition 2.2, Proposition 2.3, Lemma 2.4, the first sentence of Lemma 2.7(a), Proposition 3.1, Theorem A(a), statement (1) of Section 2, Lemma 6.1 and the first paragraph of Theorem B. `lean/README.md` explains the definitions, lists every theorem with its statement in the paper, says what is not formalized and how to check the file, and describes the two scripts in `lean/gen/`.
 
 ## Exact arithmetic
 

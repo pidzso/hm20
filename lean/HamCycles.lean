@@ -1849,6 +1849,363 @@ theorem prism_isKlee : IsKlee prism univ := by
     (by decide +kernel) (by decide) (by decide) (by decide) (by decide +kernel)
   rwa [show insert 4 (insert 5 {0, 1, 2, 3}) = (univ : Finset (Fin 6)) by decide] at this
 
+/-! ### Lemma 2.4, Lemma 2.7(a), statement (1), Lemma 6.1 and Theorem B -/
+
+/-- The three neighbours of a vertex of degree 3. -/
+theorem exists_third (G : SimpleGraph V) [DecidableRel G.Adj] {v n₁ n₂ : V}
+    (hd : G.degree v = 3) (h1 : G.Adj v n₁) (h2 : G.Adj v n₂) (hne : n₁ ≠ n₂) :
+    ∃ n₃, n₁ ≠ n₃ ∧ n₂ ≠ n₃ ∧ ∀ w, G.Adj v w ↔ w = n₁ ∨ w = n₂ ∨ w = n₃ := by
+  rw [← SimpleGraph.card_neighborFinset_eq_degree] at hd
+  have m1 : n₁ ∈ G.neighborFinset v := by simpa using h1
+  have m2 : n₂ ∈ (G.neighborFinset v).erase n₁ := by simpa [hne.symm] using h2
+  have hd2 : #(((G.neighborFinset v).erase n₁).erase n₂) = 1 := by
+    rw [Finset.card_erase_of_mem m2, Finset.card_erase_of_mem m1, hd]
+  obtain ⟨n₃, h3⟩ := Finset.card_eq_one.1 hd2
+  have hk : ∀ w, (w ≠ n₂ ∧ w ≠ n₁ ∧ G.Adj v w) ↔ w = n₃ := by
+    intro w
+    have := Finset.ext_iff.1 h3 w
+    simpa using this
+  have h33 := (hk n₃).2 rfl
+  refine ⟨n₃, h33.2.1.symm, h33.1.symm, fun w => ?_⟩
+  constructor
+  · intro hw
+    by_cases e1 : w = n₁
+    · exact Or.inl e1
+    by_cases e2 : w = n₂
+    · exact Or.inr (Or.inl e2)
+    exact Or.inr (Or.inr ((hk w).1 ⟨e2, e1, hw⟩))
+  · rintro (rfl | rfl | rfl)
+    · exact h1
+    · exact h2
+    · exact h33.2.2
+
+/-- A second neighbour of a vertex of degree 3. -/
+theorem exists_other (G : SimpleGraph V) [DecidableRel G.Adj] {v n : V}
+    (hd : G.degree v = 3) (h1 : G.Adj v n) : ∃ w, G.Adj v w ∧ w ≠ n := by
+  have m1 : n ∈ G.neighborFinset v := by simpa using h1
+  have hpos : 0 < #((G.neighborFinset v).erase n) := by
+    rw [Finset.card_erase_of_mem m1, SimpleGraph.card_neighborFinset_eq_degree, hd]
+    norm_num
+  obtain ⟨w, hw⟩ := Finset.card_pos.1 hpos
+  rw [mem_erase, SimpleGraph.mem_neighborFinset] at hw
+  exact ⟨w, hw.2, hw.1⟩
+
+/-- The hamiltonian cycles through a vertex `v` with exactly three neighbours, and those through
+each of its edges, counted by the hamiltonian paths of the rest between the neighbours. -/
+theorem cycles_at_three (G : SimpleGraph V) {W : Finset V} {v n₁ n₂ n₃ : V} (hv : v ∉ W)
+    (h12 : n₁ ≠ n₂) (h23 : n₂ ≠ n₃) (h13 : n₁ ≠ n₃)
+    (hN : ∀ w, G.Adj v w ↔ w = n₁ ∨ w = n₂ ∨ w = n₃) (hNW : ∀ w, G.Adj v w → w ∈ W) :
+    #(hamCycles G (insert v W)) =
+        #(hamPaths G W n₁ n₂) + #(hamPaths G W n₂ n₃) + #(hamPaths G W n₁ n₃) ∧
+      #{E ∈ hamCycles G (insert v W) | s(v, n₁) ∈ E} =
+        #(hamPaths G W n₁ n₂) + #(hamPaths G W n₁ n₃) ∧
+      #{E ∈ hamCycles G (insert v W) | s(v, n₂) ∈ E} =
+        #(hamPaths G W n₁ n₂) + #(hamPaths G W n₂ n₃) ∧
+      #{E ∈ hamCycles G (insert v W) | s(v, n₃) ∈ E} =
+        #(hamPaths G W n₁ n₃) + #(hamPaths G W n₂ n₃) := by
+  classical
+  have a1 := (hN n₁).2 (Or.inl rfl)
+  have a2 := (hN n₂).2 (Or.inr (Or.inl rfl))
+  have a3 := (hN n₃).2 (Or.inr (Or.inr rfl))
+  have hW : 2 ≤ #W := Finset.one_lt_card.2 ⟨n₁, hNW _ a1, n₂, hNW _ a2, h12⟩
+  have hs : ({e ∈ W | G.Adj v e} : Finset V) = {n₁, n₂, n₃} := by
+    ext w
+    simp only [mem_filter, mem_insert, mem_singleton, ← hN]
+    exact ⟨fun h => h.2, fun h => ⟨hNW w h, h⟩⟩
+  have hcount : ∀ n, G.Adj v n → #{E ∈ hamCycles G (insert v W) | s(v, n) ∈ E} =
+      #(hamPaths G W n n₁) + (#(hamPaths G W n n₂) + #(hamPaths G W n n₃)) := by
+    intro n hn
+    rw [card_cycles_through_edge G hv hW hn, hs, Finset.sum_insert (by simp [h12, h13]),
+      Finset.sum_insert (by simp [h23]), Finset.sum_singleton]
+  have e1 := hcount n₁ a1
+  have e2 := hcount n₂ a2
+  have e3 := hcount n₃ a3
+  rw [hamPaths_self hW, Finset.card_empty] at e1 e2 e3
+  rw [card_hamPaths_symm G W n₂ n₁] at e2
+  rw [card_hamPaths_symm G W n₃ n₁, card_hamPaths_symm G W n₃ n₂] at e3
+  refine ⟨card_hamCycles_three G hv h12 h23 h13 a1 a2 a3 (fun w _ h => (hN w).1 h), ?_, ?_, ?_⟩
+  · omega
+  · omega
+  · omega
+
+/-- Lemma 2.4, first part: in a cubic graph the number of hamiltonian cycles through two given
+edges at a vertex is congruent mod 2 to the number of all hamiltonian cycles. -/
+theorem cubic_pair_parity (G : SimpleGraph V) [DecidableRel G.Adj] (hc : ∀ v, G.degree v = 3)
+    {v n₁ n₂ : V} (h1 : G.Adj v n₁) (h2 : G.Adj v n₂) (hne : n₁ ≠ n₂) :
+    #{E ∈ hamCycles G univ | s(v, n₁) ∈ E ∧ s(v, n₂) ∈ E} ≡ #(hamCycles G univ) [MOD 2] := by
+  obtain ⟨n₃, h13, h23, hN⟩ := exists_third G (hc v) h1 h2 hne
+  have hi : insert v (univ.erase v) = (univ : Finset V) := Finset.insert_erase (mem_univ v)
+  have hv : v ∉ (univ.erase v : Finset V) := by simp
+  have hNW : ∀ w, G.Adj v w → w ∈ (univ.erase v : Finset V) := fun w hw => by simp [hw.ne']
+  have hW : 2 ≤ #(univ.erase v : Finset V) :=
+    Finset.one_lt_card.2 ⟨n₁, hNW _ h1, n₂, hNW _ h2, hne⟩
+  have hodd : ∀ u ∈ (univ.erase v : Finset V), Odd (degOn G (insert v (univ.erase v)) u) :=
+    fun u _ => by rw [hi, degOn_univ, hc u]; decide
+  obtain ⟨p0, p1, p2, p3⟩ := cycles_at_three G hv hne h23 h13 hN hNW
+  have q1 := even_cycles_through_edge G hv hW h1 hodd
+  have q2 := even_cycles_through_edge G hv hW h2 hodd
+  have q3 := even_cycles_through_edge G hv hW ((hN n₃).2 (Or.inr (Or.inr rfl))) hodd
+  rw [p1] at q1
+  rw [p2] at q2
+  rw [p3] at q3
+  have := card_cycles_through_pair G hv hne h1 h2
+  rw [hi] at this p0
+  rw [this, p0]
+  rw [Nat.even_iff] at q1 q2 q3
+  unfold Nat.ModEq
+  omega
+
+/-- The hamiltonian paths from `x` to a neighbour `n` of `x` correspond to the hamiltonian cycles
+through the edge `xn`. -/
+theorem card_hamPaths_eq_cycles_through_edge (G : SimpleGraph V) {W : Finset V} {x n : V}
+    (hx : x ∉ W) (hW : 2 ≤ #W) (hn : G.Adj x n) :
+    #(hamPaths G (insert x W) x n) = #{E ∈ hamCycles G (insert x W) | s(x, n) ∈ E} := by
+  classical
+  rw [card_cycles_through_edge G hx hW hn, card_hamPaths_insert G hx hn.ne']
+  exact Finset.sum_congr rfl fun e _ => card_hamPaths_symm G W e n
+
+/-- The hamiltonian paths from `y` to a neighbour `x` of `y` with last edge `wx` correspond to
+the hamiltonian cycles through the edges `xy` and `xw`. -/
+theorem paths_last_edge_eq_cycles_pair (G : SimpleGraph V) {W : Finset V} {x y w : V}
+    (hy : y ∉ insert x W) (hx : x ∉ W) (hw : w ∈ W) (hxw : G.Adj x w) (hxy : G.Adj x y) :
+    #{l ∈ hamPaths G (insert y (insert x W)) y x | [w, x] <:+ l} =
+      #{E ∈ hamCycles G (insert x (insert y W)) | s(x, y) ∈ E ∧ s(x, w) ∈ E} := by
+  classical
+  have hyx : y ≠ x := fun h => hy (by simp [h])
+  have hyW : y ∉ W := fun h => hy (by simp [h])
+  have hyw : y ≠ w := fun h => hyW (h ▸ hw)
+  have hx' : x ∉ insert y W := by
+    rw [mem_insert]
+    rintro (h | h)
+    · exact hyx h.symm
+    · exact hx h
+  rw [card_paths_last_edge G hy hx hw hxw, card_cycles_through_pair G hx' hyw hxy hxw,
+    card_hamPaths_insert G hyW hyw.symm]
+  exact Finset.sum_congr rfl fun e _ => card_hamPaths_symm G W w e
+
+/-- A vertex `x` with the neighbours `y, a, b`: every hamiltonian cycle of `G - y` uses the edges
+`xa` and `xb`. -/
+theorem deg_two_edges (G : SimpleGraph V) {x y a b : V} (hyx : y ≠ x)
+    (hN : ∀ z, G.Adj x z ↔ z = y ∨ z = a ∨ z = b) {E : Finset (Sym2 V)}
+    (hE : E ∈ hamCycles G (univ.erase y)) : s(x, a) ∈ E ∧ s(x, b) ∈ E := by
+  have h1 : insert x ((univ.erase y).erase x) = univ.erase y :=
+    Finset.insert_erase (by simp [hyx.symm])
+  rw [← h1] at hE
+  obtain ⟨h, e, hab, hh, he, hha, hea, hE'⟩ := two_edges_at (by simp) hE
+  have hh' : h ≠ y := by
+    intro h0
+    rw [h0] at hh
+    simp at hh
+  have he' : e ≠ y := by
+    intro h0
+    rw [h0] at he
+    simp at he
+  rcases (hN h).1 hha with rfl | rfl | rfl
+  · exact absurd rfl hh'
+  · rcases (hN e).1 hea with rfl | rfl | rfl
+    · exact absurd rfl he'
+    · exact absurd rfl hab
+    · exact ⟨(hE' _).2 (Or.inl rfl), (hE' _).2 (Or.inr rfl)⟩
+  · rcases (hN e).1 hea with rfl | rfl | rfl
+    · exact absurd rfl he'
+    · exact ⟨(hE' _).2 (Or.inr rfl), (hE' _).2 (Or.inl rfl)⟩
+    · exact absurd rfl hab
+
+/-- Lemma 2.4, second part (Thomason): in a cubic graph, `h(G - y) ≡ h(G)` mod 2 for every
+vertex `y`. -/
+theorem cubic_deleted_parity (G : SimpleGraph V) [DecidableRel G.Adj] (hc : ∀ v, G.degree v = 3)
+    (y : V) : #(hamCycles G (univ.erase y)) ≡ #(hamCycles G univ) [MOD 2] := by
+  have hodd : ∀ v, Odd (G.degree v) := fun v => by rw [hc v]; decide
+  have hpos : 0 < #(G.neighborFinset y) := by
+    rw [SimpleGraph.card_neighborFinset_eq_degree, hc y]
+    norm_num
+  obtain ⟨x, hx⟩ := Finset.card_pos.1 hpos
+  rw [SimpleGraph.mem_neighborFinset] at hx
+  obtain ⟨w, hxw, hwy⟩ := exists_other G (hc x) hx.symm
+  obtain ⟨w', hyw', hww', hN⟩ := exists_third G (hc x) hx.symm hxw (Ne.symm hwy)
+  have hyx : y ≠ x := hx.ne
+  have h1 : insert x ((univ.erase y).erase x) = univ.erase y :=
+    Finset.insert_erase (by simp [hyx.symm])
+  have h2 : insert y (univ.erase y) = (univ : Finset V) := Finset.insert_erase (mem_univ y)
+  have hxW : x ∉ (univ.erase y).erase x := by simp
+  have hyW : y ∉ insert x ((univ.erase y).erase x) := by rw [h1]; simp
+  have hwW : w ∈ (univ.erase y).erase x := by simp [hwy, hxw.ne']
+  have hp := hamPath_parity G hodd hyx hxw hwy
+  have hall : ({E ∈ hamCycles G (univ.erase y) | s(x, w) ∈ E} : Finset (Finset (Sym2 V))) =
+      hamCycles G (univ.erase y) :=
+    Finset.filter_true_of_mem fun E hE => (deg_two_edges G hyx hN hE).1
+  rw [hall] at hp
+  have e := paths_last_edge_eq_cycles_pair G hyW hxW hwW hxw hx.symm
+  rw [Finset.insert_comm x y, h1, h2] at e
+  rw [e] at hp
+  exact hp.symm.trans (cubic_pair_parity G hc hx.symm hxw (Ne.symm hwy))
+
+/-- Lemma 2.7(a), first sentence: in a cubic graph with exactly three hamiltonian cycles, two
+edges with a common end lie together on exactly one hamiltonian cycle, and every edge lies on
+exactly two. -/
+theorem threeH_pair_unique (G : SimpleGraph V) [DecidableRel G.Adj] (hc : ∀ v, G.degree v = 3)
+    (h3 : #(hamCycles G univ) = 3) {v n₁ n₂ : V} (h1 : G.Adj v n₁) (h2 : G.Adj v n₂)
+    (hne : n₁ ≠ n₂) :
+    #{E ∈ hamCycles G univ | s(v, n₁) ∈ E ∧ s(v, n₂) ∈ E} = 1 ∧
+      #{E ∈ hamCycles G univ | s(v, n₁) ∈ E} = 2 := by
+  obtain ⟨n₃, h13, h23, hN⟩ := exists_third G (hc v) h1 h2 hne
+  have hi : insert v (univ.erase v) = (univ : Finset V) := Finset.insert_erase (mem_univ v)
+  have hv : v ∉ (univ.erase v : Finset V) := by simp
+  have hNW : ∀ w, G.Adj v w → w ∈ (univ.erase v : Finset V) := fun w hw => by simp [hw.ne']
+  have hP := one_path_each G hv hne h23 h13 hN hNW (by rw [hi]; exact h3)
+    (fun u _ => by rw [hi, degOn_univ, hc u]; decide)
+  obtain ⟨-, p1, -, -⟩ := cycles_at_three G hv hne h23 h13 hN hNW
+  have := card_cycles_through_pair G hv hne h1 h2
+  rw [hi] at this p1
+  rw [this, p1, hP.1, hP.2.2]
+  exact ⟨rfl, rfl⟩
+
+/-- `x` is on `S_y`: some edge `xw` of `C - y` lies on an odd number of hamiltonian cycles of
+`C - y`. -/
+def OnS (C : SimpleGraph V) (y x : V) : Prop :=
+  ∃ w, C.Adj x w ∧ w ≠ y ∧ Odd #{E ∈ hamCycles C (univ.erase y) | s(x, w) ∈ E}
+
+/-- Statement (1) of Section 2: if all degrees are odd and `x` is on `S_y`, there is a
+hamiltonian path from `y` to `x`. -/
+theorem hamPath_of_onS (C : SimpleGraph V) [DecidableRel C.Adj] (hodd : ∀ v, Odd (C.degree v))
+    {y x : V} (hyx : y ≠ x) (h : OnS C y x) : (hamPaths C univ y x).Nonempty := by
+  obtain ⟨w, hxw, hwy, ho⟩ := h
+  have hp := hamPath_parity C hodd hyx hxw hwy
+  have h0 : 0 < #{l ∈ hamPaths C univ y x | [w, x] <:+ l} := by
+    rw [Nat.odd_iff] at ho
+    unfold Nat.ModEq at hp
+    omega
+  obtain ⟨l, hl⟩ := Finset.card_pos.1 h0
+  exact ⟨l, (mem_filter.1 hl).1⟩
+
+/-- Lemma 6.1(a): in a cubic graph with an odd number of hamiltonian cycles, a neighbour `w` of
+`y` and the neighbours `x ≠ y` of `w` are on `S_y`. -/
+theorem onS_of_near (C : SimpleGraph V) [DecidableRel C.Adj] (hc : ∀ v, C.degree v = 3)
+    (h : Odd #(hamCycles C univ)) {y w : V} (hyw : C.Adj y w) :
+    OnS C y w ∧ ∀ x, C.Adj w x → x ≠ y → OnS C y x := by
+  have hy : Odd #(hamCycles C (univ.erase y)) := by
+    have := cubic_deleted_parity C hc y
+    rw [Nat.odd_iff] at h ⊢
+    unfold Nat.ModEq at this
+    omega
+  obtain ⟨a, hwa, hay⟩ := exists_other C (hc w) hyw.symm
+  obtain ⟨b, hyb, hab, hN⟩ := exists_third C (hc w) hyw.symm hwa (Ne.symm hay)
+  have hwb : C.Adj w b := (hN b).2 (Or.inr (Or.inr rfl))
+  have halla : ({E ∈ hamCycles C (univ.erase y) | s(w, a) ∈ E} : Finset (Finset (Sym2 V))) =
+      hamCycles C (univ.erase y) :=
+    Finset.filter_true_of_mem fun E hE => (deg_two_edges C hyw.ne hN hE).1
+  have hallb : ({E ∈ hamCycles C (univ.erase y) | s(w, b) ∈ E} : Finset (Finset (Sym2 V))) =
+      hamCycles C (univ.erase y) :=
+    Finset.filter_true_of_mem fun E hE => (deg_two_edges C hyw.ne hN hE).2
+  refine ⟨⟨a, hwa, hay, by rw [halla]; exact hy⟩, fun x hwx hxy => ?_⟩
+  refine ⟨w, hwx.symm, hyw.ne', ?_⟩
+  rcases (hN x).1 hwx with rfl | rfl | rfl
+  · exact absurd rfl hxy
+  · rw [Sym2.eq_swap, halla]
+    exact hy
+  · rw [Sym2.eq_swap, hallb]
+    exact hy
+
+/-- Lemma 6.1(b): in a cubic graph with an odd number of hamiltonian cycles, if `x ≠ y` is not on
+`S_y` and `x'` is a neighbour of `x`, then `C - y` has at least two hamiltonian paths from `x`
+to `x'`. -/
+theorem two_paths_of_not_onS (C : SimpleGraph V) [DecidableRel C.Adj]
+    (hc : ∀ v, C.degree v = 3) (h : Odd #(hamCycles C univ)) {y x x' : V} (hyx : y ≠ x)
+    (hn : ¬OnS C y x) (hxx' : C.Adj x x') : 2 ≤ #(hamPaths C (univ.erase y) x x') := by
+  have hy : Odd #(hamCycles C (univ.erase y)) := by
+    have := cubic_deleted_parity C hc y
+    rw [Nat.odd_iff] at h ⊢
+    unfold Nat.ModEq at this
+    omega
+  have hnadj : ∀ z, C.Adj x z → z ≠ y := by
+    rintro z hz rfl
+    exact hn (onS_of_near C hc h hz.symm).1
+  obtain ⟨w, hxw, hwx'⟩ := exists_other C (hc x) hxx'
+  obtain ⟨w', hx'w', hww', hN⟩ := exists_third C (hc x) hxx' hxw (Ne.symm hwx')
+  have hxw' : C.Adj x w' := (hN w').2 (Or.inr (Or.inr rfl))
+  have h1 : insert x ((univ.erase y).erase x) = univ.erase y :=
+    Finset.insert_erase (by simp [hyx.symm])
+  have hxW : x ∉ (univ.erase y).erase x := by simp
+  have hNW : ∀ z, C.Adj x z → z ∈ (univ.erase y).erase x := fun z hz => by
+    simp [hz.ne', hnadj z hz]
+  have hW : 2 ≤ #((univ.erase y).erase x) :=
+    Finset.one_lt_card.2 ⟨x', hNW _ hxx', w, hNW _ hxw, Ne.symm hwx'⟩
+  obtain ⟨p0, p1, p2, p3⟩ := cycles_at_three C hxW (Ne.symm hwx') hww' hx'w' hN hNW
+  have e := card_hamPaths_eq_cycles_through_edge C hxW hW hxx'
+  rw [h1] at p0 p1 p2 p3 e
+  have n1 : ¬Odd #{E ∈ hamCycles C (univ.erase y) | s(x, x') ∈ E} :=
+    fun ho => hn ⟨x', hxx', hnadj _ hxx', ho⟩
+  have n2 : ¬Odd #{E ∈ hamCycles C (univ.erase y) | s(x, w) ∈ E} :=
+    fun ho => hn ⟨w, hxw, hnadj _ hxw, ho⟩
+  rw [Nat.odd_iff] at n1 n2 hy
+  rw [e]
+  omega
+
+/-- Theorem B, first paragraph.  Let all degrees of `G` be odd, let `G` have exactly three
+hamiltonian cycles, let `C` be their union, and let `y` be a vertex whose degree in `G` is not 3.
+Then there are two vertices `x ≠ x'`, joined to `y` in `G`, such that `C` has no hamiltonian path
+from `y` to `x` or to `x'`, `C - y` has none from `x` to `x'`, `x` and `x'` are not adjacent in
+`C`, and neither is adjacent in `C` to `y` or to a neighbour of `y` in `C`. -/
+theorem three_vertex_pattern (G : SimpleGraph V) [DecidableRel G.Adj]
+    (hodd : ∀ v, Odd (G.degree v)) (h3 : #(hamCycles G univ) = 3) {y : V}
+    (hy : G.degree y ≠ 3) :
+    ∃ x x', x ≠ x' ∧ y ≠ x ∧ y ≠ x' ∧ G.Adj y x ∧ G.Adj y x' ∧
+      hamPaths (hcUnion G) univ y x = ∅ ∧ hamPaths (hcUnion G) univ y x' = ∅ ∧
+      hamPaths (hcUnion G) (univ.erase y) x x' = ∅ ∧ ¬(hcUnion G).Adj x x' ∧
+      ¬(hcUnion G).Adj y x ∧ ¬(hcUnion G).Adj y x' ∧
+      ∀ w, (hcUnion G).Adj y w → ¬(hcUnion G).Adj w x ∧ ¬(hcUnion G).Adj w x' := by
+  classical
+  obtain ⟨hle, hcub, hcyc⟩ := hcUnion_cubic G hodd h3
+  have hoddC : ∀ v, Odd ((hcUnion G).degree v) := fun v => by rw [hcub v]; decide
+  have hoddh : Odd #(hamCycles (hcUnion G) univ) := by rw [hcyc, h3]; decide
+  have hsub : (hcUnion G).neighborFinset y ⊆ G.neighborFinset y := by
+    intro w hw
+    rw [SimpleGraph.mem_neighborFinset] at hw ⊢
+    exact hle hw
+  have h5 := Finset.card_le_card hsub
+  have h6 := Finset.card_le_card_sdiff_add_card (s := G.neighborFinset y)
+    (t := (hcUnion G).neighborFinset y)
+  rw [SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.card_neighborFinset_eq_degree,
+    hcub y] at h5
+  rw [SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.card_neighborFinset_eq_degree,
+    hcub y] at h6
+  have ho := hodd y
+  rw [Nat.odd_iff] at ho
+  have h7 : 1 < #(G.neighborFinset y \ (hcUnion G).neighborFinset y) := by omega
+  obtain ⟨x, hx, x', hx', hxx'⟩ := Finset.one_lt_card.1 h7
+  rw [mem_sdiff, SimpleGraph.mem_neighborFinset, SimpleGraph.mem_neighborFinset] at hx hx'
+  have bx := hcUnion_extra_edge G hx.1 hx.2
+  have bx' := hcUnion_extra_edge G hx'.1 hx'.2
+  have h2 : insert y (univ.erase y) = (univ : Finset V) := Finset.insert_erase (mem_univ y)
+  have hno : hamPaths (hcUnion G) (univ.erase y) x x' = ∅ := by
+    by_contra hne
+    obtain ⟨l, hl⟩ := Finset.nonempty_iff_ne_empty.2 hne
+    have hl1 := mem_hamPaths.1 hl
+    have hl' : l ∈ hamPaths G (univ.erase y) x x' :=
+      mem_hamPaths.2 ⟨hl1.nodup, hl1.mem, hl1.chain.imp fun _ _ h => hle h, hl1.head, hl1.last⟩
+    have hcnt := card_cycles_through_pair G (W := univ.erase y) (v := y) (by simp) hxx' hx.1 hx'.1
+    have hpos : 0 < #{E ∈ hamCycles G (insert y (univ.erase y)) |
+        s(y, x) ∈ E ∧ s(y, x') ∈ E} := by
+      rw [hcnt]
+      exact Finset.card_pos.2 ⟨l, hl'⟩
+    obtain ⟨E, hE⟩ := Finset.card_pos.1 hpos
+    rw [mem_filter, h2] at hE
+    exact hx.2 (hcUnion_adj.2 ⟨E, hE.1, hE.2.1⟩)
+  have hnS : ¬OnS (hcUnion G) y x := fun h => by
+    have := hamPath_of_onS (hcUnion G) hoddC hx.1.ne h
+    rw [bx] at this
+    exact Finset.not_nonempty_empty this
+  have hnS' : ¬OnS (hcUnion G) y x' := fun h => by
+    have := hamPath_of_onS (hcUnion G) hoddC hx'.1.ne h
+    rw [bx'] at this
+    exact Finset.not_nonempty_empty this
+  refine ⟨x, x', hxx', hx.1.ne, hx'.1.ne, hx.1, hx'.1, bx, bx', hno, fun hadj => ?_, hx.2, hx'.2,
+    fun w hw => ⟨fun hwx => hnS ((onS_of_near (hcUnion G) hcub hoddh hw).2 x hwx hx.1.ne'),
+      fun hwx => hnS' ((onS_of_near (hcUnion G) hcub hoddh hw).2 x' hwx hx'.1.ne')⟩⟩
+  have := two_paths_of_not_onS (hcUnion G) hcub hoddh hx.1.ne hnS hadj
+  rw [hno] at this
+  simp at this
+
 /-! ### Axioms -/
 
 #print axioms mem_hamPaths
@@ -1871,5 +2228,12 @@ theorem prism_isKlee : IsKlee prism univ := by
 #print axioms K33_six
 #print axioms K4_isKlee
 #print axioms prism_isKlee
+#print axioms cubic_pair_parity
+#print axioms cubic_deleted_parity
+#print axioms threeH_pair_unique
+#print axioms hamPath_of_onS
+#print axioms onS_of_near
+#print axioms two_paths_of_not_onS
+#print axioms three_vertex_pattern
 
 end HM20
